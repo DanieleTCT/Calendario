@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import { Heart, Maximize2, Mic, MicOff, Minimize2, Music2, Pause, Phone, PhoneOff, Play, PlayCircle, Radio, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Trash2, UsersRound, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Heart, Maximize2, MessageSquare, Mic, MicOff, Minimize2, Music2, Pause, Phone, PhoneOff, Play, PlayCircle, Radio, Repeat, Repeat1, Send, Shuffle, SkipBack, SkipForward, Trash2, UsersRound, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react'
 import * as tus from 'tus-js-client'
 import { supabase } from './lib/supabase'
 
@@ -35,6 +35,13 @@ type CallPeer = {
   audioEnabled: boolean
   videoEnabled: boolean
   stream: MediaStream | null
+}
+type CallChatMessage = {
+  id: string
+  from: string
+  name: string
+  text: string
+  timestamp: number
 }
 type NetworkPriority = 'movie' | 'balanced' | 'call'
 
@@ -112,6 +119,10 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
   const [overlayCustomPos, setOverlayCustomPos] = useState({ xPct: 70, yPct: 4 })
   const [overlayWidthPct, setOverlayWidthPct] = useState(28)
   const [overlayOpacity, setOverlayOpacity] = useState(92)
+  const [overlayChatOpen, setOverlayChatOpen] = useState(false)
+  const [callChatMessages, setCallChatMessages] = useState<CallChatMessage[]>([])
+  const [callChatDraft, setCallChatDraft] = useState('')
+  const [unreadChatCount, setUnreadChatCount] = useState(0)
   const [isStageFullscreen, setIsStageFullscreen] = useState(false)
   const liveStageRef = useRef<HTMLDivElement>(null)
   const overlayDragRef = useRef<{ pointerId: number; startX: number; startY: number; originXPct: number; originYPct: number; stageWidth: number; stageHeight: number } | null>(null)
@@ -143,8 +154,16 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
   const callConnectionsRef = useRef(new Map<string, RTCPeerConnection>())
   const pendingCallCandidatesRef = useRef(new Map<string, RTCIceCandidateInit[]>())
   const callPeersRef = useRef<CallPeer[]>([])
+  const chatVisibleRef = useRef(false)
   callNameRef.current = memberName
   networkPriorityRef.current = networkPriority
+  chatVisibleRef.current = activeTab === 'call' || (activeTab === 'live' && overlayVisible && overlayChatOpen)
+
+  useEffect(() => {
+    if (activeTab === 'call' || (activeTab === 'live' && overlayVisible && overlayChatOpen)) {
+      setUnreadChatCount(0)
+    }
+  }, [activeTab, overlayChatOpen, overlayVisible])
 
   const sendSignal = useCallback(async (signal: StreamSignal) => {
     const channel = channelRef.current
@@ -159,6 +178,56 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
     const status = await channel.send({ type: 'broadcast', event: 'call-signal', payload: signal })
     if (status !== 'ok') throw new Error(`Segnalazione chiamata non riuscita (${status}).`)
   }, [])
+
+  const appendChatMessage = useCallback((message: CallChatMessage) => {
+    setCallChatMessages((previous) => {
+      if (previous.some((item) => item.id === message.id)) return previous
+      return [...previous.slice(-199), message]
+    })
+  }, [])
+
+  const handleCallChat = useCallback((payload: unknown) => {
+    if (!payload || typeof payload !== 'object') return
+    const raw = payload as Partial<CallChatMessage>
+    if (typeof raw.id !== 'string' || typeof raw.from !== 'string' || typeof raw.name !== 'string' || typeof raw.text !== 'string') return
+    if (raw.from === peerIdRef.current) return
+    const trimmed = raw.text.trim()
+    if (!trimmed) return
+    appendChatMessage({
+      id: raw.id,
+      from: raw.from,
+      name: raw.name.slice(0, 48),
+      text: trimmed.slice(0, 1000),
+      timestamp: typeof raw.timestamp === 'number' ? raw.timestamp : Date.now(),
+    })
+    if (!chatVisibleRef.current) {
+      setUnreadChatCount((count) => Math.min(count + 1, 99))
+    }
+  }, [appendChatMessage])
+
+  const sendCallChatMessage = useCallback(async (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = callChatDraft.trim().slice(0, 1000)
+    if (!trimmed) return
+    const channel = channelRef.current
+    if (!channel) {
+      setError('Canale della chiamata non connesso.')
+      return
+    }
+    const message: CallChatMessage = {
+      id: crypto.randomUUID(),
+      from: peerIdRef.current,
+      name: callNameRef.current.slice(0, 48) || 'Partecipante',
+      text: trimmed,
+      timestamp: Date.now(),
+    }
+    appendChatMessage(message)
+    setCallChatDraft('')
+    const status = await channel.send({ type: 'broadcast', event: 'call-chat', payload: message })
+    if (status !== 'ok') {
+      setError(`Invio messaggio non riuscito (${status}).`)
+    }
+  }, [appendChatMessage, callChatDraft])
 
   const updateCallPeer = useCallback((peerId: string, patch: Partial<CallPeer>) => {
     const current = callPeersRef.current
@@ -282,6 +351,10 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
     localCallStreamRef.current = null
     setLocalCallStream(null)
     setInCall(false)
+    setOverlayChatOpen(false)
+    setUnreadChatCount(0)
+    setCallChatMessages([])
+    setCallChatDraft('')
     setMicEnabled(true)
     setCameraEnabled(true)
     setSpeakerEnabled(true)
@@ -501,6 +574,9 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
           setError(`Errore nella chiamata: ${signalError instanceof Error ? signalError.message : 'errore sconosciuto'}`)
         })
       })
+      .on('broadcast', { event: 'call-chat' }, ({ payload }) => {
+        handleCallChat(payload)
+      })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           setChannelReady(true)
@@ -545,7 +621,7 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
       if (streamUrlRef.current) URL.revokeObjectURL(streamUrlRef.current)
       void client.removeChannel(channel)
     }
-  }, [calendarId, closeCallConnection, closeConnection, handleCallSignal, handleSignal, sendCallSignal, sendSignal])
+  }, [calendarId, closeCallConnection, closeConnection, handleCallChat, handleCallSignal, handleSignal, sendCallSignal, sendSignal])
 
   useEffect(() => {
     if (!remoteMediaRef.current || !remoteStream) return
@@ -1399,9 +1475,9 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
           </button>
           {inCall && overlayVisible && (
             <div
-              className={`live-call-overlay live-call-pos-${overlayPosition}`}
+              className={`live-call-overlay live-call-pos-${overlayPosition} ${overlayChatOpen ? 'live-call-overlay-with-chat' : ''}`}
               style={{
-                width: `${overlayWidthPct}%`,
+                width: `${overlayChatOpen ? Math.min(92, Math.max(overlayWidthPct, 48)) : overlayWidthPct}%`,
                 opacity: overlayOpacity / 100,
                 ...(overlayPosition === 'custom'
                   ? { left: `${overlayCustomPos.xPct}%`, top: `${overlayCustomPos.yPct}%` }
@@ -1423,16 +1499,44 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
                   <button type="button" title="Nascondi telecamere" onClick={() => setOverlayVisible(false)}><X size={13} /></button>
                 </div>
               </div>
-              <CallStage
-                memberName={memberName}
-                localStream={localCallStream}
-                peers={callPeers}
-                cameraEnabled={cameraEnabled}
-                micEnabled={micEnabled}
-                speakerEnabled={speakerEnabled}
-                includeSelf={overlayIncludeSelf}
-                compact
-              />
+              <div className="live-call-overlay-body">
+                <div className="live-call-overlay-cams">
+                  <CallStage
+                    memberName={memberName}
+                    localStream={localCallStream}
+                    peers={callPeers}
+                    cameraEnabled={cameraEnabled}
+                    micEnabled={micEnabled}
+                    speakerEnabled={speakerEnabled}
+                    includeSelf={overlayIncludeSelf}
+                    compact
+                  />
+                </div>
+                {overlayChatOpen && (
+                  <div className="live-call-chat-drawer" aria-label="Chat della chiamata">
+                    <CallChat
+                      messages={callChatMessages}
+                      draft={callChatDraft}
+                      selfPeerId={peerIdRef.current}
+                      channelReady={channelReady}
+                      onDraftChange={setCallChatDraft}
+                      onSend={(event) => void sendCallChatMessage(event)}
+                      compact
+                    />
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className={`live-call-chat-tab ${overlayChatOpen ? 'live-call-chat-tab-open' : ''}`}
+                  aria-expanded={overlayChatOpen}
+                  title={overlayChatOpen ? 'Chiudi chat chiamata' : 'Apri chat chiamata'}
+                  onClick={() => setOverlayChatOpen((open) => !open)}
+                >
+                  {overlayChatOpen ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+                  <MessageSquare size={13} />
+                  {!overlayChatOpen && unreadChatCount > 0 && <span className="live-call-chat-badge">{unreadChatCount}</span>}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -1511,6 +1615,18 @@ export function SharedMedia({ calendarId, canEdit, memberName, userId }: { calen
           onSpeaker={() => setSpeakerEnabled((enabled) => !enabled)}
           onHangup={stopCall}
         />}
+        {inCall && (
+          <div className="media-call-chat-section">
+            <CallChat
+              messages={callChatMessages}
+              draft={callChatDraft}
+              selfPeerId={peerIdRef.current}
+              channelReady={channelReady}
+              onDraftChange={setCallChatDraft}
+              onSend={(event) => void sendCallChatMessage(event)}
+            />
+          </div>
+        )}
         <label className="media-call-quality">Priorità banda in uscita
           <select value={networkPriority} onChange={(event) => {
             const value = event.target.value
@@ -1614,4 +1730,71 @@ function CallControls({
     <button aria-pressed={!speakerEnabled} onClick={onSpeaker}>{speakerEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}{speakerEnabled ? 'Altoparlanti' : 'Audio disattivato'}</button>
     <button className="media-call-hangup" onClick={onHangup}><PhoneOff size={17} />Esci</button>
   </div>
+}
+
+function CallChat({
+  messages,
+  draft,
+  selfPeerId,
+  channelReady,
+  onDraftChange,
+  onSend,
+  compact = false,
+}: {
+  messages: CallChatMessage[]
+  draft: string
+  selfPeerId: string
+  channelReady: boolean
+  onDraftChange: (value: string) => void
+  onSend: (event: FormEvent) => void
+  compact?: boolean
+}) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    list.scrollTop = list.scrollHeight
+  }, [messages.length])
+
+  return (
+    <div className={`call-chat ${compact ? 'call-chat-compact' : ''}`}>
+      <div className="call-chat-header">
+        <MessageSquare size={compact ? 12 : 15} />
+        <span>Chat chiamata</span>
+      </div>
+      <div className="call-chat-messages" ref={listRef}>
+        {messages.length === 0 ? (
+          <p className="call-chat-empty">Nessun messaggio nella chiamata.</p>
+        ) : (
+          messages.map((msg) => {
+            const isSelf = msg.from === selfPeerId
+            const timeLabel = new Date(msg.timestamp).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+            return (
+              <div key={msg.id} className={`call-chat-message ${isSelf ? 'call-chat-message-self' : ''}`}>
+                <div className="call-chat-message-meta">
+                  <strong>{isSelf ? `${msg.name} (tu)` : msg.name}</strong>
+                  <span>{timeLabel}</span>
+                </div>
+                <p>{msg.text}</p>
+              </div>
+            )
+          })
+        )}
+      </div>
+      <form className="call-chat-form" onSubmit={onSend}>
+        <input
+          type="text"
+          value={draft}
+          maxLength={1000}
+          disabled={!channelReady}
+          placeholder={channelReady ? 'Scrivi un messaggio…' : 'Connessione al canale…'}
+          onChange={(event) => onDraftChange(event.target.value)}
+        />
+        <button type="submit" className="primary-button" disabled={!channelReady || !draft.trim()} aria-label="Invia messaggio">
+          <Send size={compact ? 12 : 15} />
+        </button>
+      </form>
+    </div>
+  )
 }

@@ -103,7 +103,7 @@ export function GoogleCalendarSettings({
       const result = await requestGoogleCalendar('select', 'POST', calendarId, { googleCalendarIds: selectedIds })
       if (result.selected !== selectedIds.length) throw new Error('Google non ha confermato tutti i calendari selezionati.')
       const sync = await requestGoogleCalendar('sync', 'POST', calendarId)
-      setNotice(`Selezione salvata; ${sync.updated ?? 0} eventi aggiornati.`)
+      setNotice(`Selezione salvata; ${sync.updated ?? 0} eventi aggiornati nella tua visuale personale.`)
       await loadCalendars()
       onSynced()
     } catch (saveError) {
@@ -139,8 +139,8 @@ export function GoogleCalendarSettings({
       setConnected(false)
       setCalendars([])
       setNotice(result.revoked === false
-        ? 'Collegamento e dati locali rimossi, ma Google non ha confermato la revoca. Puoi revocare Family Calendar dalle impostazioni di sicurezza del tuo account Google.'
-        : 'Google Calendar scollegato e autorizzazione revocata; gli eventi originali su Google non sono stati modificati.')
+        ? 'Collegamento e dati locali rimossi. Google Calendar è stato scollegato dalla visualizzazione personale.'
+        : 'Google Calendar scollegato e autorizzazione revocata. Gli eventi originali su Google non sono stati modificati.')
       onSynced()
     } catch (disconnectError) {
       setError(disconnectError instanceof Error ? disconnectError.message : 'Impossibile scollegare Google Calendar.')
@@ -156,17 +156,17 @@ export function GoogleCalendarSettings({
     <header className="feature-hero">
       <span className="feature-kicker">SOLO NELLA TUA VISUALIZZAZIONE</span>
       <h2>Google Calendar</h2>
-      <p>Collega i tuoi calendari Google in sola lettura. Eventi e modifiche Google appaiono qui, senza essere condivisi con gli altri membri e senza mai scrivere su Google.</p>
+      <p>Collega i tuoi calendari Google in sola lettura. Eventi e modifiche Google appaiono qui, senza essere condivisi con gli altri membri e senza mai scrivere su Google. Nessuna modifica viene scritta su Google Calendar.</p>
     </header>
     {serverConfigurationMissing
       ? <div className="google-configuration-warning" role="alert">
         <strong>Configurazione Google da completare sul server</strong>
-        <p>Il gestore dell’app deve impostare le credenziali tecniche una sola volta. Non inserire qui chiavi Supabase, segreti OAuth o la password Google.</p>
+        <p>Il gestore dell'app deve impostare le credenziali tecniche una sola volta. Non inserire qui chiavi Supabase, segreti OAuth o la password Google.</p>
         <details>
           <summary>Mostra i dettagli per il gestore</summary>
           <p>{error}</p>
         </details>
-        <p>Dopo la configurazione, ogni utente potrà collegare il proprio account dal pulsante qui sotto tramite autorizzazione Google in sola lettura.</p>
+        <p>Dopo la configurazione, usa il pulsante qui sotto per collegare il tuo account Google in sola lettura.</p>
       </div>
       : error && <p className="form-message form-error" role="alert">{error}</p>}
     {notice && <p className="form-message form-notice" role="status">{notice}</p>}
@@ -175,7 +175,7 @@ export function GoogleCalendarSettings({
       : !connected
         ? <section className="feature-card google-connect-card">
           <CalendarDays size={26} aria-hidden="true" />
-          <div><h3>Collega un account Google</h3><p>Verrà richiesta l’autorizzazione di sola lettura ai calendari.</p></div>
+          <div><h3>Collega un account Google</h3><p>Verrà richiesta l'autorizzazione di sola lettura ai calendari. Gli eventi importati sono visibili solo a te e nessuna modifica viene scritta su Google Calendar.</p></div>
           <button
             className="primary-button"
             disabled={busy || serverConfigurationMissing}
@@ -189,7 +189,7 @@ export function GoogleCalendarSettings({
           <section className="feature-card google-permissions">
             <h3>Account Google collegato</h3>
             <p>Seleziona i calendari da mostrare nel tuo calendario personale. La sincronizzazione aggiorna le modifiche e rimuove gli eventi cancellati su Google.</p>
-            <p className="google-private-note">I titoli, le descrizioni e gli orari importati sono privati e visibili solo a te in questo spazio.</p>
+            <p className="google-private-note">I titoli, descrizioni orari importati sono privati e visibili solo a te. Nessuna modifica viene scritta su Google Calendar.</p>
           </section>
           <section className="feature-card google-calendar-list">
             <div className="google-list-heading"><h3>I tuoi calendari Google</h3><span>{selectedCount} selezionati</span></div>

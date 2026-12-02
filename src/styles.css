@@ -270,6 +270,36 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .live-call-overlay .media-call-grid-compact { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
 .live-call-overlay .media-call-grid-compact .media-call-tile { min-height: 72px; }
 .live-call-overlay .media-call-waiting { margin: 4px 0; color: #d5d3eb; font-size: 10px; text-align: center; }
+.live-call-overlay-body { display: flex; min-height: 0; align-items: stretch; gap: 6px; }
+.live-call-overlay-cams { min-width: 0; flex: 1; }
+.live-call-chat-drawer { display: flex; width: 46%; min-width: 155px; max-width: 240px; min-height: 0; flex-direction: column; padding-left: 6px; border-left: 1px solid #ffffff26; }
+.live-call-chat-tab { position: relative; display: flex; width: 22px; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 0 !important; border: 0 !important; border-radius: 7px !important; background: #ffffff1a !important; color: #fff !important; cursor: pointer; transition: background-color 120ms ease; }
+.live-call-chat-tab:hover,
+.live-call-chat-tab-open { background: #ffffff33 !important; }
+.live-call-chat-badge { display: inline-grid; min-width: 15px; height: 15px; place-items: center; padding: 0 3px; border-radius: 99px; background: var(--purple); color: #fff; font-size: 9px; font-weight: 700; line-height: 1; }
+.media-call-chat-section { margin: 14px 0 4px; }
+.call-chat { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fafafe; }
+.call-chat-header { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #39384a; }
+.call-chat-messages { display: flex; max-height: 210px; min-height: 96px; flex-direction: column; gap: 6px; overflow-y: auto; padding-right: 2px; }
+.call-chat-empty { margin: auto 0; color: #777789; font-size: 12px; text-align: center; }
+.call-chat-message { align-self: flex-start; max-width: 88%; padding: 7px 10px; border-radius: 10px; background: #eeedf7; color: #25243a; font-size: 12px; line-height: 1.35; }
+.call-chat-message-self { align-self: flex-end; background: var(--lavender); color: #281f4d; }
+.call-chat-message-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; font-size: 10px; opacity: .78; }
+.call-chat-message p { margin: 0; color: inherit; font-size: inherit; word-break: break-word; }
+.call-chat-form { display: flex; align-items: center; gap: 6px; }
+.call-chat-form input { flex: 1; min-width: 0; }
+.call-chat-form button { display: inline-grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; padding: 0; }
+.call-chat-compact { gap: 5px; min-height: 0; flex: 1; padding: 0; border: 0; border-radius: 0; background: transparent; color: #fff; }
+.call-chat-compact .call-chat-header { font-size: 10px; color: #e5e4f5; }
+.call-chat-compact .call-chat-messages { max-height: 165px; min-height: 76px; flex: 1; gap: 4px; }
+.call-chat-compact .call-chat-empty { color: #d5d3eb; font-size: 10px; }
+.call-chat-compact .call-chat-message { max-width: 94%; padding: 4px 7px; border-radius: 7px; background: #ffffff21; color: #fff; font-size: 10px; }
+.call-chat-compact .call-chat-message-self { background: #7464e2b8; color: #fff; }
+.call-chat-compact .call-chat-message-meta { font-size: 9px; }
+.call-chat-compact .call-chat-form { gap: 4px; }
+.call-chat-compact .call-chat-form input { min-height: 26px; padding: 4px 7px !important; border: 1px solid #ffffff30 !important; border-radius: 7px !important; background: #ffffff1a !important; color: #fff !important; font-size: 10px; }
+.call-chat-compact .call-chat-form input::placeholder { color: #d5d3eb99; }
+.call-chat-compact .call-chat-form button { width: 26px; height: 26px; padding: 0 !important; border-radius: 7px !important; }
 .live-overlay-controls { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fafafe; }
 .live-overlay-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .live-overlay-toggles button { display: inline-flex; align-items: center; gap: 6px; }
@@ -465,7 +495,10 @@ html[data-theme='dark'] .date-heading,
 html[data-theme='dark'] .profile-hero-copy h2,
 html[data-theme='dark'] .profile-card h3,
 html[data-theme='dark'] .catalog-shelf-heading h3,
+html[data-theme='dark'] .call-chat-header,
 html[data-theme='dark'] .audio-player-now-copy strong { color: var(--ink); }
+html[data-theme='dark'] .call-chat-message { background: #312f44; color: var(--ink); }
+html[data-theme='dark'] .call-chat-message-self { background: #463a78; color: #f1eeff; }
 html[data-theme='dark'] .sidebar-nav-link:hover,
 html[data-theme='dark'] .sidebar-nav-selected,
 html[data-theme='dark'] .filter-row:hover,
@@ -521,6 +554,7 @@ html[data-theme='dark'] .mii-tabs,
 html[data-theme='dark'] .mii-tabs .mii-tab-active,
 html[data-theme='dark'] .mii-placement,
 html[data-theme='dark'] .audio-player-card,
+html[data-theme='dark'] .call-chat,
 html[data-theme='dark'] .audio-player-controls button:hover:not(:disabled),
 html[data-theme='dark'] .audio-player-controls button.audio-mode-active,
 html[data-theme='dark'] .swipe-card { border-color: var(--line); background: #2a2939; color: var(--ink); }
