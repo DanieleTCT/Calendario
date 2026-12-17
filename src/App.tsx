@@ -31,7 +31,6 @@ import {
   LoaderCircle,
   LogOut,
   Menu,
-  Music2,
   Plus,
   Settings2,
   Sparkles,
@@ -47,6 +46,7 @@ import { GoogleCalendarSettings } from './GoogleCalendarSettings'
 import { UniversitySchedules } from './UniversitySchedules'
 import { WatchDecider } from './WatchDecider'
 import { ProfileSection } from './ProfileSection'
+import { SECTIONS, SECTION_GROUP_LABELS, getSection, useHashSection, type SectionId } from './app/sections'
 import { MiiPortrait, normalizeMii } from './mii'
 import {
   MEMBER_COLORS,
@@ -244,7 +244,7 @@ function App() {
   const [allMembers, setAllMembers] = useState<CalendarMember[]>([])
   const [profiles, setProfiles] = useState<Record<string, UserProfile>>({})
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [section, setSection] = useState<'calendar' | 'media' | 'watch' | 'schedules' | 'google-calendar' | 'profile'>('calendar')
+  const [section, setSection] = useHashSection()
   const [googleItems, setGoogleItems] = useState<CalendarItem[]>([])
   const googleEventLoadSequence = useRef(0)
   const [notice, setNotice] = useState('')
@@ -1046,6 +1046,21 @@ function App() {
   )
   const weekDays = Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(date, { weekStartsOn: 1 }), index))
 
+  const renderNavLink = (id: SectionId) => {
+    const item = getSection(id)
+    const Icon = item.icon
+    return (
+      <button
+        key={id}
+        className={`sidebar-nav-link ${section === id ? 'sidebar-nav-selected' : ''}`}
+        aria-current={section === id ? 'page' : undefined}
+        onClick={() => { setSection(id); setSidebarOpen(false) }}
+      >
+        <Icon size={16} /><span>{item.label}</span>
+      </button>
+    )
+  }
+
   return (
     <div className="app-shell">
       {sidebarOpen && <button className="mobile-backdrop" onClick={() => setSidebarOpen(false)} aria-label="Chiudi menu" />}
@@ -1057,33 +1072,14 @@ function App() {
         </div>
 
         <nav className="sidebar-navigation" aria-label="Navigazione principale">
-          <button className={`sidebar-nav-link ${section === 'calendar' ? 'sidebar-nav-selected' : ''}`} onClick={() => { setSection('calendar'); setSidebarOpen(false) }}>
-            <CalendarDays size={16} /><span>Calendario</span>
-          </button>
-          <details className="sidebar-nav-group" open>
-            <summary><BookOpen size={16} /><span>Organizza</span></summary>
-            <button className={`sidebar-nav-link ${section === 'schedules' ? 'sidebar-nav-selected' : ''}`} onClick={() => { setSection('schedules'); setSidebarOpen(false) }}>
-              <Clock3 size={15} /><span>Orari universitari</span>
-            </button>
-            <button className={`sidebar-nav-link ${section === 'google-calendar' ? 'sidebar-nav-selected' : ''}`} onClick={() => { setSection('google-calendar'); setSidebarOpen(false) }}>
-              <CalendarDays size={15} /><span>Google Calendar</span>
-            </button>
-          </details>
-          <details className="sidebar-nav-group">
-            <summary><Sparkles size={16} /><span>Tempo libero</span></summary>
-            <button className={`sidebar-nav-link ${section === 'media' ? 'sidebar-nav-selected' : ''}`} onClick={() => { setSection('media'); setSidebarOpen(false) }}>
-              <Music2 size={15} /><span>Audio player</span>
-            </button>
-            <button className={`sidebar-nav-link ${section === 'watch' ? 'sidebar-nav-selected' : ''}`} onClick={() => { setSection('watch'); setSidebarOpen(false) }}>
-              <Eye size={15} /><span>Watch-decider</span>
-            </button>
-          </details>
-          <details className="sidebar-nav-group">
-            <summary><UsersRound size={16} /><span>Account</span></summary>
-            <button className={`sidebar-nav-link ${section === 'profile' ? 'sidebar-nav-selected' : ''}`} onClick={() => { setSection('profile'); setSidebarOpen(false) }}>
-              <Settings2 size={15} /><span>Profilo</span>
-            </button>
-          </details>
+          {SECTIONS.filter((item) => item.group === 'main').map((item) => renderNavLink(item.id))}
+          {(Object.keys(SECTION_GROUP_LABELS) as Array<keyof typeof SECTION_GROUP_LABELS>).map((group) => (
+            <details className="sidebar-nav-group" key={group} open={group === 'organize' || SECTIONS.some((item) => item.group === group && item.id === section)}>
+              <summary><span>{SECTION_GROUP_LABELS[group]}</span></summary>
+              {SECTIONS.filter((item) => item.group === group).map((item) => renderNavLink(item.id))}
+            </details>
+          ))}
+          {SECTIONS.filter((item) => item.group === 'account').map((item) => renderNavLink(item.id))}
         </nav>
         {section === 'calendar' && <>
           <button className="create-button" onClick={() => openNewItem(date)}>
@@ -1248,7 +1244,7 @@ function App() {
               <button className="icon-button" onClick={() => navigate(1)} aria-label="Periodo successivo"><ArrowRight size={18} /></button>
             </div>
             <h1 className="date-heading">{formatMonthHeading(date)}</h1></>}
-            {section !== 'calendar' && <h1 className="date-heading">{section === 'profile' ? 'Profilo' : section === 'schedules' ? 'Orari universitari' : section === 'google-calendar' ? 'Google Calendar' : calendar.name}</h1>}
+            {section !== 'calendar' && <h1 className="date-heading">{getSection(section).label}</h1>}
           </div>
           <div className="topbar-actions">
             {dataLoading && <LoaderCircle className="loading-icon" size={18} />}
