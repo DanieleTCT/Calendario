@@ -1,0 +1,211 @@
+/* Elementi di base: reset, tipografia, focus e controlli condivisi (bottoni, avatar, messaggi). */
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sidebar-brand,
+.auth-brand,
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+
+.icon-button {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.icon-button:hover {
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+
+.color-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.copy-button {
+  width: 27px;
+  height: 27px;
+}
+
+.avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(140deg, #eea273, #d67477);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+
+.primary-button,
+.cancel-button,
+.delete-button {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.primary-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.cancel-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.delete-button {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.form-message {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.form-error {
+  color: var(--danger);
+}
+
+.form-notice {
+  color: #37816d;
+}
+
+.text-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.loading-screen {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.loading-icon {
+  animation: spin 1s linear infinite;
+  color: var(--accent);
+}
+
+.count-pill {
+  padding: 3px 8px;
+  border-radius: 99px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  font: 700 11px 'DM Sans', sans-serif;
+}
+
+.avatar.account-avatar,
+.top-avatar.account-avatar {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.avatar.account-avatar:has(svg) {
+  background: none;
+}
+
+.avatar svg,
+.person-avatar svg,
+.mii-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

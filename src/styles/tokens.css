@@ -1,0 +1,130 @@
+/*
+ * Design tokens. Ogni colore, dimensione del testo, raggio e ombra dell'interfaccia
+ * passa da queste variabili: il tema scuro e i colori d'accento ridefiniscono solo
+ * i token, non i singoli componenti.
+ */
+
+:root {
+  /* Tipografia */
+  --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: Manrope, 'DM Sans', system-ui, sans-serif;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+
+  /* Spaziature (griglia da 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Raggi */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* Superfici e bordi */
+  --bg: #f7f8fc;
+  --surface: #fff;
+  --surface-2: #f8f8fc;
+  --surface-hover: #f2f1f8;
+  --border: #ececf3;
+  --border-strong: #dcdbe7;
+
+  /* Testo */
+  --text: #24233a;
+  --text-secondary: #4f4f63;
+  --text-muted: #6c6c80;
+  --text-subtle: #9a9aab;
+
+  /* Accento (sovrascritto da data-accent) */
+  --accent: #6b63d9;
+  --accent-strong: #554dc4;
+  --accent-soft: #f0efff;
+  --accent-border: #dcd9ff;
+  --on-accent: #fff;
+  --focus-ring: color-mix(in srgb, var(--accent) 40%, transparent);
+
+  /* Stati */
+  --danger: #b9444e;
+  --danger-soft: #fff2f3;
+  --danger-border: #f2d3d5;
+  --success: #37816d;
+  --success-soft: #e9f7f2;
+  --warning: #70551b;
+  --warning-soft: #fffaf0;
+  --warning-border: #eee0b8;
+
+  /* Categorie del calendario */
+  --event: #5e70d6;
+  --task: #3c9b82;
+  --lesson: #e29851;
+  --chip-event-bg: #eef0ff;
+  --chip-event-fg: #4b57a9;
+  --chip-task-bg: #e9f7f2;
+  --chip-task-fg: #327b69;
+  --chip-lesson-bg: #fff4e9;
+  --chip-lesson-fg: #9a622b;
+
+  /* Ombre */
+  --shadow-sm: 0 1px 3px #2823491a;
+  --shadow-md: 0 4px 14px #28234914;
+  --shadow-lg: 0 18px 55px #302c5014;
+}
+
+html[data-accent='blue'] { --accent: #4d78cf; --accent-strong: #385eae; --accent-soft: #edf2ff; --accent-border: #d3e0fb; }
+html[data-accent='coral'] { --accent: #d87568; --accent-strong: #a94d44; --accent-soft: #fff0ed; --accent-border: #f6d6d0; }
+html[data-accent='green'] { --accent: #3d9b80; --accent-strong: #2f7864; --accent-soft: #e9f7f2; --accent-border: #c9e8de; }
+html[data-accent='amber'] { --accent: #d9953c; --accent-strong: #946126; --accent-soft: #fff5e8; --accent-border: #f3dfc2; }
+html[data-accent='pink'] { --accent: #bd68a3; --accent-strong: #984d7e; --accent-soft: #fff0f8; --accent-border: #f1d3e7; }
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #171622;
+  --surface: #222130;
+  --surface-2: #1c1b29;
+  --surface-hover: #2e2c40;
+  --border: #353345;
+  --border-strong: #4a4860;
+
+  --text: #f0eff7;
+  --text-secondary: #d4d3e0;
+  --text-muted: #aaa9bb;
+  --text-subtle: #807f94;
+
+  --accent-strong: color-mix(in srgb, var(--accent) 55%, #fff);
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, #222130);
+  --accent-border: color-mix(in srgb, var(--accent) 45%, #222130);
+  --on-accent: #fff;
+
+  --danger: #f08a93;
+  --danger-soft: #3a2229;
+  --danger-border: #5c303a;
+  --success: #7fd0b6;
+  --success-soft: #1f3631;
+  --warning: #e7d29c;
+  --warning-soft: #322c21;
+  --warning-border: #655437;
+
+  --chip-event-bg: #2b2f52;
+  --chip-event-fg: #c3cbff;
+  --chip-task-bg: #233a34;
+  --chip-task-fg: #9bd6c4;
+  --chip-lesson-bg: #3f3229;
+  --chip-lesson-fg: #f1c18a;
+
+  --shadow-sm: 0 1px 3px #0000004d;
+  --shadow-md: 0 4px 14px #00000059;
+  --shadow-lg: 0 18px 55px #00000066;
+}

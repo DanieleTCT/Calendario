@@ -1,0 +1,56 @@
+/* Tema scuro: i colori arrivano da tokens.css. Qui restano solo i casi particolari. */
+
+html[data-theme='dark'] .call-chat-message {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+html[data-theme='dark'] .call-chat-message-self {
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  color: #fff;
+}
+
+/* Densità compatta */
+
+html[data-density='compact'] .sidebar-navigation {
+  padding-top: 10px;
+  padding-bottom: 9px;
+}
+
+html[data-density='compact'] .sidebar-nav-link {
+  min-height: 30px;
+}
+
+html[data-density='compact'] .sidebar-nav-group > summary {
+  min-height: 30px;
+}
+
+html[data-density='compact'] .sidebar-section {
+  padding-top: 10px;
+  padding-bottom: 6px;
+}
+
+html[data-density='compact'] .filter-row {
+  min-height: 29px;
+}
+
+html[data-density='compact'] .create-button {
+  height: 40px;
+  margin-top: 18px;
+  margin-bottom: 15px;
+}
+
+html[data-density='compact'] .profile-section {
+  gap: 12px;
+  padding-top: 16px;
+}
+
+html[data-density='compact'] .profile-card {
+  padding: 17px 19px;
+}
+
+html[data-density='compact'] .feature-card {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding: 13px;
+}
