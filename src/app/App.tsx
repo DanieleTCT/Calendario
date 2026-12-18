@@ -879,24 +879,18 @@ function App() {
         <nav className="sidebar-navigation" aria-label="Navigazione principale">
           {SECTIONS.filter((item) => item.group === 'main').map((item) => renderNavLink(item.id))}
           {(Object.keys(SECTION_GROUP_LABELS) as Array<keyof typeof SECTION_GROUP_LABELS>).map((group) => (
-            <details className="sidebar-nav-group" key={group} open={group === 'organize' || SECTIONS.some((item) => item.group === group && item.id === section)}>
-              <summary><span>{SECTION_GROUP_LABELS[group]}</span></summary>
+            <div className="sidebar-nav-group" role="group" aria-labelledby={`nav-group-${group}`} key={group}>
+              <span className="sidebar-nav-group-label" id={`nav-group-${group}`}>{SECTION_GROUP_LABELS[group]}</span>
               {SECTIONS.filter((item) => item.group === group).map((item) => renderNavLink(item.id))}
-            </details>
+            </div>
           ))}
-          {SECTIONS.filter((item) => item.group === 'account').map((item) => renderNavLink(item.id))}
         </nav>
-        {section === 'calendar' && <>
-          <button className="create-button" onClick={() => openNewItem(date)}>
-            <Plus size={19} strokeWidth={2.2} />
-            <span>Crea</span>
-          </button>
 
-          <MiniCalendar
-            date={date}
-            onDateChange={setDate}
-            onMonthChange={(direction) => setDate((current) => direction === 1 ? addMonths(current, 1) : subMonths(current, 1))}
-          />
+        {section === 'calendar' && <MiniCalendar
+          date={date}
+          onDateChange={setDate}
+          onMonthChange={(direction) => setDate((current) => direction === 1 ? addMonths(current, 1) : subMonths(current, 1))}
+        />}
 
         <details className="sidebar-section" open>
           <summary className="section-heading">I miei calendari</summary>
@@ -913,6 +907,7 @@ function App() {
           ))}
           <button className="filter-row" onClick={() => { setError(''); setSetupOpen(true) }}><Plus size={15} /><span>Crea o aggiungi calendario</span></button>
         </details>
+        {section === 'calendar' && <>
         <details className="sidebar-section">
           <summary className="section-heading">Filtri calendario</summary>
           <button className={`filter-row ${filter === 'all' ? 'filter-selected' : ''}`} onClick={() => setFilter('all')}>
@@ -957,6 +952,7 @@ function App() {
             ? allCalendarItems.filter((item) => activeViewPreferences.hidden_item_ids.includes(item.id)).map((item) => <button key={item.id} className="hidden-event-row" onClick={() => toggleHiddenItem(item.id)}><Eye size={14} /><span>{item.title}</span></button>)
             : <span className="settings-empty">Nessun evento nascosto.</span>}
         </details>}
+        </>}
         <details className="sidebar-section people-section">
           <summary className="section-heading">Persone ({members.length})</summary>
           <div className="people-section-head">
@@ -1025,14 +1021,14 @@ function App() {
           </div>)}
           <button className="text-button" onClick={() => void rotateInvites()}>Revoca e rigenera i codici</button>
         </details>}
-        </>}
 
         <div className="sidebar-bottom">
+          {SECTIONS.filter((item) => item.group === 'account').map((item) => renderNavLink(item.id))}
           <div className="account-row">
             <button className="avatar account-avatar" onClick={() => setSection('profile')} aria-label="Apri il tuo profilo" title="Apri il tuo profilo">
               {myMii ? <MiiPortrait config={myMii} label="Il tuo Mii" /> : (user.email?.[0] ?? 'F').toLocaleUpperCase('it-IT')}
             </button>
-            <div className="account-copy"><strong>{user.email}</strong><span>Calendario condiviso</span></div>
+            <div className="account-copy"><strong>{user.email}</strong><span>{calendar.name}</span></div>
             <button className="icon-button signout-button" onClick={() => { if (supabase) void supabase.auth.signOut() }} title="Esci"><LogOut size={17} /></button>
           </div>
         </div>
@@ -1047,9 +1043,11 @@ function App() {
             <div className="nav-arrows">
               <button className="icon-button" onClick={() => navigate(-1)} aria-label="Periodo precedente"><ArrowLeft size={18} /></button>
               <button className="icon-button" onClick={() => navigate(1)} aria-label="Periodo successivo"><ArrowRight size={18} /></button>
+            </div></>}
+            <div className="topbar-title">
+              <span className="topbar-context">{calendar.name}</span>
+              <h1 className="date-heading">{section === 'calendar' ? formatMonthHeading(date) : getSection(section).label}</h1>
             </div>
-            <h1 className="date-heading">{formatMonthHeading(date)}</h1></>}
-            {section !== 'calendar' && <h1 className="date-heading">{getSection(section).label}</h1>}
           </div>
           <div className="topbar-actions">
             {dataLoading && <LoaderCircle className="loading-icon" size={18} />}
@@ -1057,6 +1055,9 @@ function App() {
               <button className={view === 'week' ? 'view-active' : ''} onClick={() => setView('week')}>Settimana</button>
               <button className={view === 'month' ? 'view-active' : ''} onClick={() => setView('month')}>Mese</button>
             </div>
+            <button className="primary-button topbar-create" onClick={() => openNewItem(date)} title="Nuovo evento, task o lezione">
+              <Plus size={16} strokeWidth={2.4} /><span>Nuovo</span>
+            </button>
             <button className="icon-button help-button" title="Aiuto" onClick={() => setNotice('Nella vista settimana fai doppio clic su uno spazio vuoto per creare una bozza; trascina l’evento per spostarlo e i bordi per regolarne la durata.')}><CircleHelp size={19} /></button></>}
             <button className="avatar top-avatar account-avatar" onClick={() => setSection('profile')} aria-label="Apri il tuo profilo" title="Apri il tuo profilo">
               {myMii ? <MiiPortrait config={myMii} label="Il tuo Mii" /> : (user.email?.[0] ?? 'F').toLocaleUpperCase('it-IT')}

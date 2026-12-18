@@ -21,10 +21,6 @@ html[data-density='compact'] .sidebar-nav-link {
   min-height: 30px;
 }
 
-html[data-density='compact'] .sidebar-nav-group > summary {
-  min-height: 30px;
-}
-
 html[data-density='compact'] .sidebar-section {
   padding-top: 10px;
   padding-bottom: 6px;
@@ -32,12 +28,6 @@ html[data-density='compact'] .sidebar-section {
 
 html[data-density='compact'] .filter-row {
   min-height: 29px;
-}
-
-html[data-density='compact'] .create-button {
-  height: 40px;
-  margin-top: 18px;
-  margin-bottom: 15px;
 }
 
 html[data-density='compact'] .profile-section {
