@@ -7,3 +7,8 @@ interface CatalogResponse {
 export function catalogHandler(req: CatalogRequest, res: CatalogResponse, config: {
   token?: string; supabaseUrl?: string; supabaseKey?: string
 }): Promise<void>
+export function interpretQuery(query: string): {
+  filters: { type?: 'film' | 'serie'; genre?: number | 'anime'; year?: number; decade?: number; lang?: string }
+  labels: string[]
+  text: string
+}

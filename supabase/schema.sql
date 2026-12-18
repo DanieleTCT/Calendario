@@ -847,10 +847,12 @@ create policy "Members read watch participants" on public.watch_participants for
 using (public.is_current_user_calendar_member(calendar_id));
 drop policy if exists "Members join watch sessions" on public.watch_participants;
 create policy "Members join watch sessions" on public.watch_participants for insert to authenticated
-with check (user_id = (select auth.uid()) and public.is_current_user_calendar_member(calendar_id));
+with check (public.is_current_user_calendar_member(calendar_id)
+  and (user_id = (select auth.uid()) or public.can_edit_calendar(calendar_id)));
 drop policy if exists "Participants leave watch sessions" on public.watch_participants;
 create policy "Participants leave watch sessions" on public.watch_participants for delete to authenticated
-using (user_id = (select auth.uid()) and public.is_current_user_calendar_member(calendar_id));
+using (public.is_current_user_calendar_member(calendar_id)
+  and (user_id = (select auth.uid()) or public.can_edit_calendar(calendar_id)));
 
 drop policy if exists "Members read watch items" on public.watch_items;
 create policy "Members read watch items" on public.watch_items for select to authenticated
@@ -1620,6 +1622,11 @@ alter table public.watch_items add column if not exists poster_path text;
 alter table public.watch_items add column if not exists release_date text;
 revoke insert on public.watch_sessions from authenticated;
 grant insert (id, calendar_id, name, created_by) on public.watch_sessions to authenticated;
+grant update (name) on public.watch_sessions to authenticated;
+drop policy if exists "Editors rename watch sessions" on public.watch_sessions;
+create policy "Editors rename watch sessions" on public.watch_sessions for update to authenticated
+using (public.can_edit_calendar(calendar_id))
+with check (public.can_edit_calendar(calendar_id));
 do $$
 begin
   alter table public.watch_sessions add constraint watch_sessions_status_check
@@ -1650,8 +1657,10 @@ begin
   if round_status is null then raise exception 'Sessione non trovata.'; end if;
   if tg_table_name = 'watch_votes' then
     if round_status <> 'voting' then raise exception 'La sessione non è in votazione.'; end if;
-  elsif round_status <> 'draft' then
-    raise exception 'Partecipanti e titoli non possono cambiare dopo l’avvio.';
+  elsif tg_op = 'INSERT' and round_status = 'finished' then
+    -- Partecipanti e titoli si gestiscono in ogni momento: una nuova persona o un
+    -- nuovo titolo in una sessione conclusa riapre la votazione per i voti mancanti.
+    update public.watch_sessions set status = 'voting' where id = target_session;
   end if;
   if tg_op = 'DELETE' then return old; end if;
   return new;
@@ -1712,6 +1721,56 @@ end;
 $$;
 revoke all on function public.start_watch_round(uuid), public.finish_watch_round_if_complete(uuid) from public;
 grant execute on function public.start_watch_round(uuid), public.finish_watch_round_if_complete(uuid) to authenticated;
+
+-- Controllo completo della sessione da parte degli editor: riportarla in
+-- preparazione, (ri)avviare la votazione o chiuderla subito con i voti presenti.
+create or replace function public.set_watch_session_status(p_session_id uuid, p_status text)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare round_row public.watch_sessions%rowtype;
+begin
+  select * into round_row from public.watch_sessions where id = p_session_id for update;
+  if round_row.id is null or not public.can_edit_calendar(round_row.calendar_id) then
+    raise exception 'Solo un editor dello spazio può gestire la sessione.';
+  end if;
+  if p_status not in ('draft', 'voting', 'finished') then raise exception 'Stato non valido.'; end if;
+  if p_status = 'voting' then
+    if (select count(*) from public.watch_participants where session_id = p_session_id) < 2 then
+      raise exception 'Servono almeno due partecipanti.';
+    end if;
+    if not exists (select 1 from public.watch_items where session_id = p_session_id) then
+      raise exception 'Aggiungi almeno un titolo.';
+    end if;
+  end if;
+  if p_status = 'finished' and round_row.status = 'draft' then
+    raise exception 'Avvia la votazione prima di concluderla.';
+  end if;
+  update public.watch_sessions set status = p_status where id = p_session_id;
+end;
+$$;
+
+-- Avanzamento della votazione: quanti titoli ha votato ogni partecipante, senza
+-- rivelare i voti prima della fine.
+create or replace function public.get_watch_vote_progress(p_session_id uuid)
+returns table (user_id uuid, voted integer)
+language plpgsql stable security definer set search_path = ''
+as $$
+declare session_calendar uuid;
+begin
+  select calendar_id into session_calendar from public.watch_sessions where id = p_session_id;
+  if session_calendar is null or not public.is_current_user_calendar_member(session_calendar) then
+    raise exception 'Sessione non accessibile.';
+  end if;
+  return query
+    select p.user_id, count(v.item_id)::integer
+    from public.watch_participants p
+    left join public.watch_votes v on v.session_id = p.session_id and v.user_id = p.user_id
+    where p.session_id = p_session_id
+    group by p.user_id;
+end;
+$$;
+revoke all on function public.set_watch_session_status(uuid, text), public.get_watch_vote_progress(uuid) from public;
+grant execute on function public.set_watch_session_status(uuid, text), public.get_watch_vote_progress(uuid) to authenticated;
 
 drop policy if exists "Members read watch votes" on public.watch_votes;
 create policy "Members read watch votes" on public.watch_votes for select to authenticated
