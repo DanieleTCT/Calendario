@@ -22,7 +22,7 @@ import {
   MiiPortrait,
   randomMii,
 } from './mii'
-import type { MiiConfig, MiiPartKey, MiiPlacement } from './types'
+import type { MiiConfig, MiiPartKey, MiiPlacement } from '../types'
 
 type MiiTab = 'face' | 'hair' | 'ears' | 'eyes' | 'eyebrows' | 'nose' | 'mouth' | 'accessories' | 'style'
 

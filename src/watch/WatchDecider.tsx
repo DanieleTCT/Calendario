@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, PointerEvent } from 'react'
-import { supabase } from './lib/supabase'
-import type { CalendarMember } from './types'
+import { supabase } from '../lib/supabase'
+import type { CalendarMember } from '../types'
 
 type Category = 'film' | 'serie' | 'gioco' | 'altro'
 type Status = 'draft' | 'voting' | 'finished'
