@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Palette, Pencil, UsersRound } from 'lucide-react'
 import { MII_DEFAULT, MiiPortrait } from './mii'
 import { MiiEditor } from './MiiEditor'
-import { MEMBER_COLORS, type CalendarMember, type EventBorder, type FamilyCalendar, type InterfaceTheme, type MemberColor, type MiiConfig, type UserProfile } from './types'
+import { MEMBER_COLORS, type CalendarMember, type EventBorder, type FamilyCalendar, type InterfaceTheme, type MemberColor, type MiiConfig, type UserProfile } from '../types'
 
 const MEMBER_COLOR_LABELS: Record<MemberColor, string> = {
   violet: 'Viola',

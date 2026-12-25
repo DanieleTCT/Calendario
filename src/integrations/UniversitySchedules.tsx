@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from './lib/supabase'
+import { supabase } from '../lib/supabase'
 
 type Provider = 'polito' | 'unito'
 type ScheduleSource = { id: string; provider: Provider }

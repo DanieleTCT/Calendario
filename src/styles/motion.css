@@ -1,0 +1,119 @@
+/* Animazioni e transizioni (disattivate con prefers-reduced-motion). */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes section-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(4px) scale(.996); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.section-stage,
+.calendar-view-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.section-stage {
+  animation: section-enter 180ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.calendar-view-stage {
+  animation: view-enter 150ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.toast {
+  animation: toast-in 180ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.sidebar-nav-link {
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.sidebar-nav-link:hover {
+  transform: translateX(2px);
+}
+
+.sidebar-nav-link:active {
+  transform: scale(.99);
+}
+
+.view-switch button,
+.today-button,
+.primary-button,
+.cancel-button,
+.delete-button {
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+.view-switch button:active:not(:disabled),
+.today-button:active:not(:disabled),
+.primary-button:active:not(:disabled),
+.cancel-button:active:not(:disabled),
+.delete-button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.week-event:not(.week-event-dragging) {
+  transition: box-shadow 150ms ease, filter 150ms ease;
+}
+
+.week-event:not(.week-event-dragging):hover {
+  box-shadow: 0 3px 10px #24233a1a;
+  filter: brightness(.985);
+}
+
+.item-chip {
+  transition: box-shadow 140ms ease, transform 140ms ease;
+}
+
+.item-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px #24233a12;
+}
+
+.feature-card {
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.feature-card:hover {
+  box-shadow: 0 6px 20px #24233a0d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-stage,
+  .calendar-view-stage,
+  .toast,
+  .item-modal {
+    animation: none !important;
+  }
+  .sidebar-nav-link,
+  .view-switch button,
+  .today-button,
+  .primary-button,
+  .cancel-button,
+  .delete-button,
+  .week-event,
+  .item-chip,
+  .feature-card {
+    transition: none !important;
+  }
+}

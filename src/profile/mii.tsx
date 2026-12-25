@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { MiiConfig, MiiPartKey, MiiPlacement } from './types'
+import type { MiiConfig, MiiPartKey, MiiPlacement } from '../types'
 
 export const MII_BACKGROUNDS = ['#cde9f8', '#fde2e4', '#e3f5d8', '#fff0c2', '#e6dcff', '#d9f2ef']
 export const MII_SKIN = ['#fde4cc', '#f9d3b0', '#eebb93', '#d99c74', '#b87a56', '#8c5a3d']

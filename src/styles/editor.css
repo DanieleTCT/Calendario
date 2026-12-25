@@ -1,0 +1,243 @@
+/* Finestra di modifica di eventi, task e lezioni. */
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #201e3880;
+  backdrop-filter: blur(3px);
+}
+
+.modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title-input {
+  width: 100%;
+  height: 49px;
+  padding: 0 3px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  outline: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.title-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.title-input:focus {
+  border-bottom-color: var(--accent);
+  outline: 0;
+}
+
+.type-selector {
+  display: flex;
+  gap: 7px;
+  margin: 18px 0;
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.type-option.type-active {
+  border-color: var(--accent-border);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.type-icon {
+  display: grid;
+  place-items: center;
+}
+
+.type-icon-event {
+  color: var(--event);
+}
+
+.type-icon-task {
+  color: var(--task);
+}
+
+.type-icon-lesson {
+  color: var(--lesson);
+}
+
+.modal-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 45px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-field > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.modal-field > span svg {
+  color: var(--text-subtle);
+}
+
+.modal-field input {
+  width: 190px;
+  height: 33px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.datetime-24-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.datetime-24-group input[type="date"] {
+  width: 120px;
+}
+
+.time-24-selects {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.time-24-selects select {
+  height: 33px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 1px 3px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.checkbox-field input {
+  accent-color: var(--accent);
+}
+
+.description-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.description-field > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.description-field small {
+  color: var(--text-subtle);
+  font-size: var(--text-2xs);
+}
+
+.description-field textarea {
+  resize: vertical;
+  min-height: 62px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.description-field input {
+  height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.description-field textarea::placeholder {
+  color: var(--text-subtle);
+}
+
+.sharing-fieldset {
+  margin: 15px 0 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.sharing-fieldset legend {
+  padding: 0 5px;
+  color: var(--accent);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.sharing-fieldset > p,
+.sharing-fieldset div > p {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.sharing-fieldset:disabled {
+  opacity: .7;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.modal-footer > div {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 440px) {
+  .modal-field input {
+    width: 170px;
+  }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarDays, Check, ExternalLink, RefreshCw, Unlink } from 'lucide-react'
-import { supabase } from './lib/supabase'
+import { supabase } from '../lib/supabase'
 
 type GoogleCalendar = {
   id: string

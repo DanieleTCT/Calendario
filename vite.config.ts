@@ -1,21 +1,12 @@
-import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { catalogHandler } from './api/catalog.js'
 import { scheduleHandler } from './api/schedules.js'
 import { googleCalendarHandler } from './api/google-calendar.js'
 
-const disabledLocalDatabase = fileURLToPath(new URL('./src/lib/localDatabase.disabled.ts', import.meta.url))
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   return {
-    optimizeDeps: {
-      exclude: ['@electric-sql/pglite'],
-    },
-    resolve: {
-      alias: [{ find: './localDatabase', replacement: disabledLocalDatabase }],
-    },
     plugins: [react(), {
       name: 'api-routes',
       configureServer(server) {
